@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "794854501785",
+    "project_id": "appcafeteriapush",
+    "storage_bucket": "appcafeteriapush.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:794854501785:android:886585046316f44de9f708",
+        "android_client_info": {
+          "package_name": "com.company.pry_cafeteria"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEieolHQPPZfkIUPdoruPRceoipDoic4g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
