@@ -1,0 +1,16 @@
+{
+  "name": "api-cafeteria",
+  "version": "1.0.0",
+  "description": "API REST de notificaciones push para la app Cafetería",
+  "main": "src/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.1"
+  }
+}

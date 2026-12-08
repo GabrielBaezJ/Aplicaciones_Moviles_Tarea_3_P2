@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/order_model.dart';
 import '../viewmodels/order_viewmodel.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/order_status_chip.dart';
 
 class OrdersView extends StatelessWidget {
@@ -17,8 +18,9 @@ class OrdersView extends StatelessWidget {
       stream: context.read<OrderViewModel>().watchOrders(userId),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(
-            child: Text('No se pudieron cargar los pedidos.'),
+          return const EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: 'No se pudieron cargar los pedidos.',
           );
         }
         final orders = snapshot.data;
@@ -26,45 +28,95 @@ class OrdersView extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         if (orders.isEmpty) {
-          return const Center(child: Text('Aún no tienes pedidos.'));
+          return const EmptyState(
+            icon: Icons.receipt_long_outlined,
+            title: 'Aún no tienes pedidos.',
+            subtitle: 'Cuando confirmes una compra aparecerá aquí.',
+          );
         }
-        return ListView.builder(
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           itemCount: orders.length,
-          itemBuilder: (context, index) {
-            final order = orders[index];
-            return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Pedido ${order.id.substring(0, 6)}'),
-                        OrderStatusChip(status: order.status),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    ...order.items.map(
-                      (item) => Text('${item.cantidad} × ${item.nombre}'),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Total: \$${order.total.toStringAsFixed(2)}',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      'Registrado: ${MaterialLocalizations.of(context).formatShortDate(order.createdAt)}',
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, index) => _OrderCard(orders[index]),
         );
       },
     ),
   );
+}
+
+class _OrderCard extends StatelessWidget {
+  final OrderModel order;
+
+  const _OrderCard(this.order);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Pedido ${order.id.substring(0, 6)}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                OrderStatusChip(status: order.status),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ...order.items.map(
+              (item) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  '${item.cantidad} × ${item.nombre}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+            Divider(height: 24, color: colors.outlineVariant),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.event_outlined,
+                      size: 16,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Registrado: ${MaterialLocalizations.of(context).formatShortDate(order.createdAt)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Total: \$${order.total.toStringAsFixed(2)}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
